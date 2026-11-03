@@ -21,6 +21,17 @@ var restaurants = new List<Restaurant>
 
 };
 app.MapGet("/restaurants", () => restaurants);
+app.MapGet("/restaurants/{id}", (Guid id) =>
+{
+    var restaurant = restaurants.FirstOrDefault(r => r.Id == id);
+
+    if (restaurant is null)
+    {
+        return Results.NotFound();
+    }
+
+    return Results.Ok(restaurant);
+});
 app.Run();
 
 record Restaurant(Guid Id, string Name, string Cuisine, string Address, bool IsOpen);

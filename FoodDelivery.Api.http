@@ -4,4 +4,9 @@
 GET {{baseUrl}}/restaurants
 Accept: application/json
 
+
 ###
+GET {{baseUrl}}/restaurants/1eaaf523-6bec-40bd-95d8-f733c7211afb
+
+###
+GET {{baseUrl}}/restaurants/00000000-0000-0000-0000-000000000000
