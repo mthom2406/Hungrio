@@ -6,10 +6,10 @@ Accept: application/json
 
 
 ###
-GET {{baseUrl}}/restaurants/c4a78b51-06b5-487e-8fef-8b9f3761ac50
+GET {{baseUrl}}/restaurants/dd135825-7918-43aa-ac10-03806dc8d81a
 
 ###
-GET {{baseUrl}}/restaurants/00000000-0000-0000-0000-000000000000
+GET {{baseUrl}}/restaurants/11111111-1111-1111-1111-111111111111
 
 ###
 POST {{baseUrl}}/restaurants
@@ -34,3 +34,5 @@ Content-Type: application/json
      "address": "Malvern",
      "isOpen": false
    }
+###
+GET {{baseUrl}}/restaurants/hello

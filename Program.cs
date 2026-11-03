@@ -18,12 +18,13 @@ app.UseHttpsRedirection();
 
 var restaurants = new List<Restaurant>
 {
-    new Restaurant(Guid.NewGuid(), "Pizza hot", "Pizza", "Malvern", true),
-    new Restaurant(Guid.NewGuid(), "indian", "curry", "ryton", false)
+    new Restaurant(Guid.Parse("11111111-1111-1111-1111-111111111111"), "Pizza hot", "Pizza", "Malvern", true),
+    new Restaurant(Guid.Parse("22222222-2222-2222-2222-222222222222"), "indian", "curry", "ryton", false)
 
 };
-app.MapGet("/restaurants", () => restaurants);
-app.MapGet("/restaurants/{id}", (Guid id) =>
+var restaurantsAPI = app.MapGroup("/restaurants");
+restaurantsAPI.MapGet("/", () => restaurants);
+restaurantsAPI.MapGet("/{id:guid}", (Guid id) =>
 {
     var restaurant = restaurants.FirstOrDefault(r => r.Id == id);
 
@@ -35,7 +36,7 @@ app.MapGet("/restaurants/{id}", (Guid id) =>
     return Results.Ok(restaurant);
 });
 
-app.MapPost("/restaurants", (CreateRestaurantRequest request) =>
+restaurantsAPI.MapPost("/", (CreateRestaurantRequest request) =>
 {
     var restaurant = new Restaurant(
         Guid.NewGuid(),
@@ -47,7 +48,7 @@ app.MapPost("/restaurants", (CreateRestaurantRequest request) =>
     return Results.Created($"/restaurants/{restaurant.Id}", restaurant);
 }); 
 
-app.MapDelete("/restaurants/{id}", (Guid id) =>
+restaurantsAPI.MapDelete("/{id:guid}", (Guid id) =>
 {
     var restaurant = restaurants.FirstOrDefault(r => r.Id == id);
 
@@ -60,7 +61,7 @@ app.MapDelete("/restaurants/{id}", (Guid id) =>
     return Results.NoContent();
 });
 
-app.MapPut("/restaurants/{id}", (Guid id, CreateRestaurantRequest request) =>
+restaurantsAPI.MapPut("/{id:guid}", (Guid id, CreateRestaurantRequest request) =>
 {
     var index = restaurants.FindIndex(r => r.Id == id);
 
