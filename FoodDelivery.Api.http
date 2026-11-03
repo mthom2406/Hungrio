@@ -6,7 +6,7 @@ Accept: application/json
 
 
 ###
-GET {{baseUrl}}/restaurants/75c31ea4-7f17-4c6b-8f33-5001cfdd05bd
+GET {{baseUrl}}/restaurants/c4a78b51-06b5-487e-8fef-8b9f3761ac50
 
 ###
 GET {{baseUrl}}/restaurants/00000000-0000-0000-0000-000000000000
@@ -21,5 +21,16 @@ Content-Type: application/json
   "address": "Seaham",
   "isOpen": false
 }
+
 ###
 DELETE {{baseUrl}}/restaurants/75c31ea4-7f17-4c6b-8f33-5001cfdd05bd
+###
+PUT {{baseUrl}}/restaurants/c4a78b51-06b5-487e-8fef-8b9f3761ac50
+Content-Type: application/json
+
+   {
+     "name": "Pizza Hot (Renamed)",
+     "cuisine": "Pizza",
+     "address": "Malvern",
+     "isOpen": false
+   }

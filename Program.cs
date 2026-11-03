@@ -1,3 +1,5 @@
+using System.Reflection;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -56,7 +58,26 @@ app.MapDelete("/restaurants/{id}", (Guid id) =>
 
     restaurants.Remove(restaurant);
     return Results.NoContent();
-}); 
+});
+
+app.MapPut("/restaurants/{id}", (Guid id, CreateRestaurantRequest request) =>
+{
+    var index = restaurants.FindIndex(r => r.Id == id);
+
+    if (index == -1)
+    {
+        return Results.NotFound();
+    }
+
+    restaurants[index] = new Restaurant(id,
+        request.Name,
+        request.Cuisine,
+        request.Address,
+        request.IsOpen);
+    return Results.NoContent();
+});
+
+
 app.Run();
 
 record Restaurant(Guid Id, string Name, string Cuisine, string Address, bool IsOpen);
