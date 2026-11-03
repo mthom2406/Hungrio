@@ -44,6 +44,19 @@ app.MapPost("/restaurants", (CreateRestaurantRequest request) =>
     restaurants.Add(restaurant);
     return Results.Created($"/restaurants/{restaurant.Id}", restaurant);
 }); 
+
+app.MapDelete("/restaurants/{id}", (Guid id) =>
+{
+    var restaurant = restaurants.FirstOrDefault(r => r.Id == id);
+
+    if (restaurant is null)
+    {
+        return Results.NotFound();
+    }
+
+    restaurants.Remove(restaurant);
+    return Results.NoContent();
+}); 
 app.Run();
 
 record Restaurant(Guid Id, string Name, string Cuisine, string Address, bool IsOpen);
