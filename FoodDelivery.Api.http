@@ -16,8 +16,8 @@ POST {{baseUrl}}/restaurants
 Content-Type: application/json
 
 {
-  "name": "test",
-  "cuisine": "Burgers",
+  "name": "pizza",
+  "cuisine": "Pizza, pasta",
   "address": "Seaham",
   "isOpen": false
 }

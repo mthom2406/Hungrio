@@ -38,6 +38,38 @@ restaurantsAPI.MapGet("/{id:guid}", (Guid id) =>
 
 restaurantsAPI.MapPost("/", (CreateRestaurantRequest request) =>
 {
+    var errors = new Dictionary<string, string[]>();
+    
+    if (string.IsNullOrWhiteSpace(request.Name))
+    {
+        errors ["Name"] = ["Name cannot be empty."];
+    }
+    else if (request.Name.Length > 50)
+    {
+        errors["Name"] = ["Name must be 50 characters or fewer."];
+    }
+    
+    if (string.IsNullOrWhiteSpace(request.Cuisine))
+    {
+        errors["Cuisine"] = ["You must enter a Cuisine."];
+    }
+    else if (request.Cuisine.Length > 50)
+    {
+        errors["Cuisine"] = ["Cuisine must be 50 characters or fewer."];
+    }
+    if (string.IsNullOrWhiteSpace(request.Address))
+    {
+        errors["Address"] = ["You must enter an Address."];
+    }
+    else if (request.Address.Length > 50)
+    {
+        errors["Name"] = ["Address must be 50 characters or fewer."];
+    }
+
+    if (errors.Count > 0)
+    {
+        return Results.ValidationProblem(errors);
+    }
     var restaurant = new Restaurant(
         Guid.NewGuid(),
         request.Name,
