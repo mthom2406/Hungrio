@@ -1,0 +1,7 @@
+@baseUrl = http://localhost:5286
+
+###
+GET {{baseUrl}}/restaurants
+Accept: application/json
+
+###
