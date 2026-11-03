@@ -32,6 +32,19 @@ app.MapGet("/restaurants/{id}", (Guid id) =>
 
     return Results.Ok(restaurant);
 });
+
+app.MapPost("/restaurants", (CreateRestaurantRequest request) =>
+{
+    var restaurant = new Restaurant(
+        Guid.NewGuid(),
+        request.Name,
+        request.Cuisine,
+        request.Address,
+        request.IsOpen);
+    restaurants.Add(restaurant);
+    return Results.Created($"/restaurants/{restaurant.Id}", restaurant);
+}); 
 app.Run();
 
 record Restaurant(Guid Id, string Name, string Cuisine, string Address, bool IsOpen);
+record CreateRestaurantRequest(Guid Id, string Name, string Cuisine, string Address, bool IsOpen);

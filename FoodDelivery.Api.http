@@ -6,7 +6,18 @@ Accept: application/json
 
 
 ###
-GET {{baseUrl}}/restaurants/1eaaf523-6bec-40bd-95d8-f733c7211afb
+GET {{baseUrl}}/restaurants/8a9a51b8-8b1c-4a26-95fa-0f6ddc08d321
 
 ###
 GET {{baseUrl}}/restaurants/00000000-0000-0000-0000-000000000000
+
+###
+POST {{baseUrl}}/restaurants
+Content-Type: application/json
+
+{
+  "name": "La vera",
+  "cuisine": "Burgers",
+  "address": "Seaham",
+  "isOpen": false
+}
