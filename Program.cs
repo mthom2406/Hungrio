@@ -38,33 +38,7 @@ restaurantsAPI.MapGet("/{id:guid}", (Guid id) =>
 
 restaurantsAPI.MapPost("/", (CreateRestaurantRequest request) =>
 {
-    var errors = new Dictionary<string, string[]>();
-    
-    if (string.IsNullOrWhiteSpace(request.Name))
-    {
-        errors ["Name"] = ["Name cannot be empty."];
-    }
-    else if (request.Name.Length > 50)
-    {
-        errors["Name"] = ["Name must be 50 characters or fewer."];
-    }
-    
-    if (string.IsNullOrWhiteSpace(request.Cuisine))
-    {
-        errors["Cuisine"] = ["You must enter a Cuisine."];
-    }
-    else if (request.Cuisine.Length > 50)
-    {
-        errors["Cuisine"] = ["Cuisine must be 50 characters or fewer."];
-    }
-    if (string.IsNullOrWhiteSpace(request.Address))
-    {
-        errors["Address"] = ["You must enter an Address."];
-    }
-    else if (request.Address.Length > 50)
-    {
-        errors["Name"] = ["Address must be 50 characters or fewer."];
-    }
+    var errors = RestaurantValidator.Validate(request);
 
     if (errors.Count > 0)
     {
@@ -95,6 +69,12 @@ restaurantsAPI.MapDelete("/{id:guid}", (Guid id) =>
 
 restaurantsAPI.MapPut("/{id:guid}", (Guid id, CreateRestaurantRequest request) =>
 {
+    var errors = RestaurantValidator.Validate(request);
+
+    if (errors.Count > 0)
+    {
+        return Results.ValidationProblem(errors);
+    }
     var index = restaurants.FindIndex(r => r.Id == id);
 
     if (index == -1)
@@ -115,3 +95,31 @@ app.Run();
 
 record Restaurant(Guid Id, string Name, string Cuisine, string Address, bool IsOpen);
 record CreateRestaurantRequest(Guid Id, string Name, string Cuisine, string Address, bool IsOpen);
+
+static class RestaurantValidator
+{
+    static void CheckText(Dictionary<string, string[]> errors, string field, string? value, int maxLength)
+    
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            errors[field] = [$"{field} cannot be empty."];
+        }
+        else if (value.Length > maxLength)
+        {
+            errors[field] = [$"{field} must be  {maxLength} characters or fewer."];
+        }
+    }
+
+    public static Dictionary<string, string[]> Validate(CreateRestaurantRequest request)
+    {
+        var errors = new Dictionary<string, string[]>();
+        
+        CheckText(errors, "Name", request.Name, 50);
+        CheckText(errors, "Cuisine", request.Cuisine, 50);
+        CheckText(errors, "Address", request.Address, 50);
+        
+        return errors;
+        
+    }
+}
