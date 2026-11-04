@@ -9,20 +9,22 @@ Accept: application/json
 GET {{baseUrl}}/restaurants/a8071364-34ac-48da-bd23-8f6fa6dec260
 ###
 GET {{baseUrl}}/restaurants/11111111-1111-1111-1111-111111111111
+###
+GET {{baseUrl}}/restaurants/00000000-0000-0000-0000-000000000000
 
 ###
 POST {{baseUrl}}/restaurants
 Content-Type: application/json
 
 {
-  "name": "hello",
+  "name": "",
   "cuisine": "poo",
   "address": "ya ma",
   "isOpen": false
 }
 
 ###
-DELETE {{baseUrl}}/restaurants/75c31ea4-7f17-4c6b-8f33-5001cfdd05bd
+DELETE {{baseUrl}}/restaurants/11111111-1111-1111-1111-111111111111
 ###
 PUT {{baseUrl}}/restaurants/a8071364-34ac-48da-bd23-8f6fa6dec260
 Content-Type: application/json

@@ -5,6 +5,8 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+builder.Services.AddSingleton<RestaurantService>();
+
 
 var app = builder.Build();
 
@@ -16,17 +18,11 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-var restaurants = new List<Restaurant>
-{
-    new Restaurant(Guid.Parse("11111111-1111-1111-1111-111111111111"), "Pizza hot", "Pizza", "Malvern", true),
-    new Restaurant(Guid.Parse("22222222-2222-2222-2222-222222222222"), "indian", "curry", "ryton", false)
-
-};
 var restaurantsAPI = app.MapGroup("/restaurants");
-restaurantsAPI.MapGet("/", () => restaurants);
-restaurantsAPI.MapGet("/{id:guid}", (Guid id) =>
+restaurantsAPI.MapGet("/", (RestaurantService service) => service.GetAll());
+restaurantsAPI.MapGet("/{id:guid}", (Guid id, RestaurantService service) =>
 {
-    var restaurant = restaurants.FirstOrDefault(r => r.Id == id);
+    var restaurant = service.GetById(id);
 
     if (restaurant is null)
     {
@@ -36,7 +32,7 @@ restaurantsAPI.MapGet("/{id:guid}", (Guid id) =>
     return Results.Ok(restaurant);
 });
 
-restaurantsAPI.MapPost("/", (CreateRestaurantRequest request) =>
+restaurantsAPI.MapPost("/", (CreateRestaurantRequest request, RestaurantService service) => 
 {
     var errors = RestaurantValidator.Validate(request);
 
@@ -44,30 +40,22 @@ restaurantsAPI.MapPost("/", (CreateRestaurantRequest request) =>
     {
         return Results.ValidationProblem(errors);
     }
-    var restaurant = new Restaurant(
-        Guid.NewGuid(),
-        request.Name,
-        request.Cuisine,
-        request.Address,
-        request.IsOpen);
-    restaurants.Add(restaurant);
+    var restaurant = service.Create(request);
     return Results.Created($"/restaurants/{restaurant.Id}", restaurant);
 }); 
 
-restaurantsAPI.MapDelete("/{id:guid}", (Guid id) =>
+restaurantsAPI.MapDelete("/{id:guid}", (Guid id, RestaurantService service) =>
 {
-    var restaurant = restaurants.FirstOrDefault(r => r.Id == id);
 
-    if (restaurant is null)
+    if (!service.Delete(id))
     {
         return Results.NotFound();
     }
-
-    restaurants.Remove(restaurant);
+    
     return Results.NoContent();
 });
 
-restaurantsAPI.MapPut("/{id:guid}", (Guid id, CreateRestaurantRequest request) =>
+restaurantsAPI.MapPut("/{id:guid}", (Guid id, CreateRestaurantRequest request, RestaurantService service) =>
 {
     var errors = RestaurantValidator.Validate(request);
 
@@ -75,18 +63,12 @@ restaurantsAPI.MapPut("/{id:guid}", (Guid id, CreateRestaurantRequest request) =
     {
         return Results.ValidationProblem(errors);
     }
-    var index = restaurants.FindIndex(r => r.Id == id);
 
-    if (index == -1)
+    if (!service.Update(id, request))
     {
         return Results.NotFound();
     }
-
-    restaurants[index] = new Restaurant(id,
-        request.Name,
-        request.Cuisine,
-        request.Address,
-        request.IsOpen);
+    
     return Results.NoContent();
 });
 
@@ -96,10 +78,11 @@ app.Run();
 record Restaurant(Guid Id, string Name, string Cuisine, string Address, bool IsOpen);
 record CreateRestaurantRequest(Guid Id, string Name, string Cuisine, string Address, bool IsOpen);
 
+
 static class RestaurantValidator
 {
     static void CheckText(Dictionary<string, string[]> errors, string field, string? value, int maxLength)
-    
+
     {
         if (string.IsNullOrWhiteSpace(value))
         {
@@ -114,12 +97,75 @@ static class RestaurantValidator
     public static Dictionary<string, string[]> Validate(CreateRestaurantRequest request)
     {
         var errors = new Dictionary<string, string[]>();
-        
         CheckText(errors, "Name", request.Name, 50);
         CheckText(errors, "Cuisine", request.Cuisine, 50);
         CheckText(errors, "Address", request.Address, 50);
         
         return errors;
-        
     }
 }
+
+
+class RestaurantService
+    {
+        private readonly List<Restaurant> _restaurants =
+        [
+            new Restaurant(Guid.Parse("11111111-1111-1111-1111-111111111111"), "Pizza hot", "Pizza", "Malvern", true),
+            new Restaurant(Guid.Parse("22222222-2222-2222-2222-222222222222"), "indian", "curry", "ryton", false)
+        ];
+
+        public List<Restaurant> GetAll()
+        {
+            return _restaurants;
+        }
+
+        public Restaurant? GetById(Guid id)
+        {
+            return _restaurants.FirstOrDefault(r => r.Id == id);
+        }
+
+        public Restaurant Create(CreateRestaurantRequest request)
+        {
+            var restaurant = new Restaurant(
+                Guid.NewGuid(),
+                request.Name,
+                request.Cuisine,
+                request.Address,
+                request.IsOpen);
+
+            _restaurants.Add(restaurant);
+
+            return restaurant;
+        }
+
+        public bool Update(Guid id, CreateRestaurantRequest request)
+        {
+            var index = _restaurants.FindIndex(r => r.Id == id);
+            if (index == -1)
+            {
+                return false;
+            }
+
+            _restaurants[index] = new Restaurant(
+                id,
+                request.Name,
+                request.Cuisine,
+                request.Address,
+                request.IsOpen);
+
+            return true;
+        }
+
+        public bool Delete(Guid id)
+        {
+            var restaurant = _restaurants.FirstOrDefault(r => r.Id == id);
+
+            if (restaurant is null)
+            {
+                return false;
+            }
+
+            _restaurants.Remove(restaurant);
+            return true;
+        }
+    }
