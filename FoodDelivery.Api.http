@@ -26,7 +26,7 @@ Content-Type: application/json
 ###
 DELETE {{baseUrl}}/restaurants/11111111-1111-1111-1111-111111111111
 ###
-PUT {{baseUrl}}/restaurants/a8071364-34ac-48da-bd23-8f6fa6dec260
+PUT {{baseUrl}}/restaurants/da35f6d3-ecf3-4595-af28-3450dd985fd0
 Content-Type: application/json
 
    {

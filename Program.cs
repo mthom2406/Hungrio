@@ -26,10 +26,10 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 var restaurantsAPI = app.MapGroup("/restaurants");
-restaurantsAPI.MapGet("/", (RestaurantService service) => service.GetAll());
-restaurantsAPI.MapGet("/{id:guid}", (Guid id, RestaurantService service) =>
+restaurantsAPI.MapGet("/", async (RestaurantService service) => await service.GetAllASync());
+restaurantsAPI.MapGet("/{id:guid}", async (Guid id, RestaurantService service) =>
 {
-    var restaurant = service.GetById(id);
+    var restaurant = await service.GetByIdASync(id);
 
     if (restaurant is null)
     {
@@ -39,7 +39,7 @@ restaurantsAPI.MapGet("/{id:guid}", (Guid id, RestaurantService service) =>
     return Results.Ok(restaurant);
 });
 
-restaurantsAPI.MapPost("/", (CreateRestaurantRequest request, RestaurantService service) => 
+restaurantsAPI.MapPost("/", async (CreateRestaurantRequest request, RestaurantService service) => 
 {
     var errors = RestaurantValidator.Validate(request);
 
@@ -47,14 +47,14 @@ restaurantsAPI.MapPost("/", (CreateRestaurantRequest request, RestaurantService 
     {
         return Results.ValidationProblem(errors);
     }
-    var restaurant = service.Create(request);
+    var restaurant = await service.CreateASync(request);
     return Results.Created($"/restaurants/{restaurant.Id}", restaurant);
 }); 
 
-restaurantsAPI.MapDelete("/{id:guid}", (Guid id, RestaurantService service) =>
+restaurantsAPI.MapDelete("/{id:guid}",  async (Guid id, RestaurantService service) =>
 {
 
-    if (!service.Delete(id))
+    if (! await service.DeleteAsync(id))
     {
         return Results.NotFound();
     }
@@ -62,7 +62,7 @@ restaurantsAPI.MapDelete("/{id:guid}", (Guid id, RestaurantService service) =>
     return Results.NoContent();
 });
 
-restaurantsAPI.MapPut("/{id:guid}", (Guid id, CreateRestaurantRequest request, RestaurantService service) =>
+restaurantsAPI.MapPut("/{id:guid}", async (Guid id, CreateRestaurantRequest request, RestaurantService service) =>
 {
     var errors = RestaurantValidator.Validate(request);
 
@@ -71,7 +71,7 @@ restaurantsAPI.MapPut("/{id:guid}", (Guid id, CreateRestaurantRequest request, R
         return Results.ValidationProblem(errors);
     }
 
-    if (!service.Update(id, request))
+    if (! await service.UpdateAsync(id, request))
     {
         return Results.NotFound();
     }
@@ -124,12 +124,23 @@ class RestaurantService
             return _db.Restaurants.ToList();
         }
 
+        public async Task<List<Restaurant>> GetAllASync()
+        {
+            return await _db.Restaurants.ToListAsync();
+        }
+
+
         public Restaurant? GetById(Guid id)
         {
             return _db.Restaurants.Find(id);
         }
 
-        public Restaurant Create(CreateRestaurantRequest request)
+        public async Task<Restaurant?> GetByIdASync(Guid id)
+        {
+            return await _db.Restaurants.FindAsync(id);
+        }
+
+        public async Task<Restaurant> CreateASync(CreateRestaurantRequest request)
         {
             var restaurant = new Restaurant
             {
@@ -141,14 +152,14 @@ class RestaurantService
         };
 
         _db.Restaurants.Add(restaurant);
-        _db.SaveChanges();
+        await _db.SaveChangesAsync();
 
         return restaurant;
         }
 
-        public bool Update(Guid id, CreateRestaurantRequest request)
+        public async Task<bool> UpdateAsync(Guid id, CreateRestaurantRequest request)
         {
-            var restaurant = _db.Restaurants.Find(id);
+            var restaurant = await _db.Restaurants.FindAsync(id);
             if (restaurant is null)
             {
                 return false;
@@ -161,14 +172,14 @@ class RestaurantService
             restaurant.Address = request.Address;
             restaurant.IsOpen =  request.IsOpen;
               
-              _db.SaveChanges();
+              await _db.SaveChangesAsync();
 
             return true;
         }
 
-        public bool Delete(Guid id)
+        public async Task<bool> DeleteAsync(Guid id)
         {
-            var restaurant = _db.Restaurants.Find(id);
+            var restaurant =  await _db.Restaurants.FindAsync(id);
 
             if (restaurant is null)
             {
@@ -176,7 +187,7 @@ class RestaurantService
             }
             
             _db.Restaurants.Remove(restaurant);
-            _db.SaveChanges();
+            await _db.SaveChangesAsync();
             return true;
         }
     }
