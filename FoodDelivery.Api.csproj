@@ -19,6 +19,9 @@
     <Compile Update="Restaurant.cs">
       <DependentUpon>Restaurants</DependentUpon>
     </Compile>
+    <Compile Update="CreateRestaurantRequest.cs">
+      <DependentUpon>Restaurants</DependentUpon>
+    </Compile>
   </ItemGroup>
 
 </Project>
