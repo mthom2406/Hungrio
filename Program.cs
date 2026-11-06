@@ -2,6 +2,7 @@ using System.Reflection;
 using FoodDelivery.Api;
 using Microsoft.EntityFrameworkCore;
 using FoodDelivery.Api.Restaurants;
+using FoodDelivery.Api.Menus;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -9,6 +10,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 builder.Services.AddScoped<RestaurantService>();
+builder.Services.AddScoped<MenuService>();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
 
@@ -26,5 +28,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.MapRestaurantEndpoints();
+app.MapMenuEndpoints();
 
 app.Run();
