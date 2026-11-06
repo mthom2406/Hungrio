@@ -1,7 +1,7 @@
 using FoodDelivery.Api.Menus;
 using Microsoft.EntityFrameworkCore;
 using FoodDelivery.Api.Restaurants;
-
+using FoodDelivery.Api.Orders;
 
 namespace FoodDelivery.Api;
 
@@ -13,6 +13,8 @@ class AppDbContext : DbContext
     
     public DbSet<Restaurant> Restaurants { get; set; }
     public DbSet<MenuItem> MenuItems { get; set; }
+    public DbSet<Order> Orders { get; set; }
+    public DbSet<OrderItem> OrderItems { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -34,12 +36,34 @@ class AppDbContext : DbContext
                 .HasForeignKey(m => m.RestaurantId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
+
+        modelBuilder.Entity<Order>(order =>
+        {
+            order.Property(o => o.Status).HasConversion<string>().HasMaxLength(20);
+            order.Property(o => o.Total).HasPrecision(10, 2);
+
+            order.HasOne<Restaurant>()
+                .WithMany()
+                .HasForeignKey(o => o.RestaurantId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            order.HasMany(o => o.Items)
+                .WithOne()
+                .HasForeignKey(o => o.OrderId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<OrderItem>(item =>
+        {
+            item.Property(i => i.Name).HasMaxLength(100);
+            item.Property(i => i.UnitPrice).HasPrecision(10, 2);
+        });
     }
-
-
-
-
-
-
-
 }
+
+
+
+
+
+
+
