@@ -1,6 +1,7 @@
 using System.Reflection;
 using FoodDelivery.Api;
 using Microsoft.EntityFrameworkCore;
+using FoodDelivery.Api.Restaurants;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.

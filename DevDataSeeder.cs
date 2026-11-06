@@ -1,3 +1,4 @@
+using FoodDelivery.Api.Restaurants;
 namespace FoodDelivery.Api;
 
 static class DevDataSeeder

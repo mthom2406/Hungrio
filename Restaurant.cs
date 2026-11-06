@@ -1,4 +1,4 @@
-namespace FoodDelivery.Api;
+namespace FoodDelivery.Api.Restaurants;
 
 class Restaurant
 {
