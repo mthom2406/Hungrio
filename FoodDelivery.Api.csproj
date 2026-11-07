@@ -12,7 +12,19 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.14" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
   </ItemGroup>
+  
+  <ItemGroup>
+  <Compile Remove="tests/**" />
+  <Content Remove="tests/**" />
+  <None Remove="tests/**" />
+  </ItemGroup>
+  
+  <ItemGroup>
+  <InternalsVisibleTo Include="FoodDelivery.Api.Tests" />
+  </ItemGroup>
+          
 
 </Project>
