@@ -17,7 +17,7 @@ class OrderItem
 
     public OrderItem(Guid menuItemId, string name, decimal unitPrice, int quantity)
     {
-        if (Quantity <= 0)
+        if (quantity <= 0)
         {
             throw new InvalidOperationException("Quantity must be atleast 1");
         }

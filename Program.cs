@@ -3,6 +3,8 @@ using FoodDelivery.Api;
 using Microsoft.EntityFrameworkCore;
 using FoodDelivery.Api.Restaurants;
 using FoodDelivery.Api.Menus;
+using System.Text.Json.Serialization;
+using FoodDelivery.Api.Orders;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,6 +13,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddOpenApi();
 builder.Services.AddScoped<RestaurantService>();
 builder.Services.AddScoped<MenuService>();
+builder.Services.AddScoped<OrderService>();
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
 
@@ -31,5 +36,6 @@ app.UseHttpsRedirection();
 
 app.MapRestaurantEndpoints();
 app.MapMenuEndpoints();
+app.MapOrderEndPoints();
 
 app.Run();

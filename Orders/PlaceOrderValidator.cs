@@ -14,7 +14,7 @@ static class PlaceOrderValidator
         {
             errors["Items"] = ["An order must have at least one item."];
         }
-        else if (request.Items.Any(line => line.Quantity <= 1 || line.Quantity > 50))
+        else if (request.Items.Any(line => line.Quantity < 1 || line.Quantity > 50))
         {
             errors["Items"] = ["Each item must be greater than 1 and less than 50 quantity."];
         }

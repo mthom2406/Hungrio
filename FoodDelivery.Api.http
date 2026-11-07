@@ -1,43 +1,154 @@
 @baseUrl = http://localhost:5286
+@pizzaHotId = 11111111-1111-1111-1111-111111111111
+@missingId = 00000000-0000-0000-0000-000000000000
+@menuItemId = 4c9adcc8-eb00-45cc-afb6-eb7d8c5eb979
 
-###
+# =====================================================================
+# RESTAURANTS
+# =====================================================================
+
+### List all restaurants
 GET {{baseUrl}}/restaurants
 Accept: application/json
 
+### Get Pizza hot (seeded, always exists)
+GET {{baseUrl}}/restaurants/{{pizzaHotId}}
 
-###
-GET {{baseUrl}}/restaurants/da35f6d3-ecf3-4595-af28-3450dd985fd0
+### Get a restaurant that doesn't exist (404)
+GET {{baseUrl}}/restaurants/{{missingId}}
 
-###
-GET {{baseUrl}}/restaurants/11111111-1111-1111-1111-111111111111
+### Get with an invalid id (404 because of the :guid constraint)
+GET {{baseUrl}}/restaurants/hello
 
-###
-GET {{baseUrl}}/restaurants/00000000-0000-0000-0000-000000000000
-
-###
+### Create a restaurant (saves its id as newRestaurantId)
 POST {{baseUrl}}/restaurants
 Content-Type: application/json
 
 {
-  "name": "yes lad",
-  "cuisine": "poo",
-  "address": "ya ma",
-  "isOpen": false
+  "name": "Test Kitchen",
+  "cuisine": "Burgers",
+  "address": "Coventry",
+  "isOpen": true
 }
 
-###
-DELETE {{baseUrl}}/restaurants/11111111-1111-1111-1111-111111111111
+> {% client.global.set("newRestaurantId", response.body.id); %}
 
-###
-PUT {{baseUrl}}/restaurants/da35f6d3-ecf3-4595-af28-3450dd985fd0
+### Create with an empty name (400)
+POST {{baseUrl}}/restaurants
 Content-Type: application/json
 
 {
-  "name": "dddd",
-  "cuisine": "poo",
-  "address": "ya ma",
-  "isOpen": false
+  "name": "",
+  "cuisine": "Burgers",
+  "address": "Coventry",
+  "isOpen": true
 }
 
-###
-GET {{baseUrl}}/restaurants/hello
+### Update the new restaurant (204)
+PUT {{baseUrl}}/restaurants/{{newRestaurantId}}
+Content-Type: application/json
+
+{
+  "name": "Test Kitchen (Renamed)",
+  "cuisine": "Burgers",
+  "address": "Coventry",
+  "isOpen": true
+}
+
+### Delete the new restaurant (204, then 404 if run again)
+DELETE {{baseUrl}}/restaurants/{{newRestaurantId}}
+
+# =====================================================================
+# MENUS
+# =====================================================================
+
+### Pizza hot's menu
+GET {{baseUrl}}/restaurants/{{pizzaHotId}}/menu-items
+
+### Add a menu item (saves its id as menuItemId; run this before ordering)
+POST {{baseUrl}}/restaurants/{{pizzaHotId}}/menu-items
+Content-Type: application/json
+
+{
+  "name": "Margherita",
+  "description": "Tomato, mozzarella, basil",
+  "price": 9.50
+}
+
+> {% client.global.set("menuItemId", response.body.id); %}
+
+### Add a menu item with price zero (400)
+POST {{baseUrl}}/restaurants/{{pizzaHotId}}/menu-items
+Content-Type: application/json
+
+{
+  "name": "Free Pizza",
+  "description": "",
+  "price": 0
+}
+
+### Menu for a restaurant that doesn't exist (404)
+GET {{baseUrl}}/restaurants/{{missingId}}/menu-items
+
+# =====================================================================
+# ORDERS: run "Add a menu item" above first
+# =====================================================================
+
+### Place an order (saves its id as orderId)
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{
+  "restaurantId": "{{pizzaHotId}}",
+  "items": [
+    { "menuItemId": "{{menuItemId}}", "quantity": 2 }
+  ]
+}
+
+> {% client.global.set("orderId", response.body.id); %}
+
+### See the order
+GET {{baseUrl}}/orders/{{orderId}}
+
+### Deliver straight away (409)
+POST {{baseUrl}}/orders/{{orderId}}/delivered
+
+### 1. Accept
+POST {{baseUrl}}/orders/{{orderId}}/accept
+
+### 2. Start preparing
+POST {{baseUrl}}/orders/{{orderId}}/start-preparing
+
+### 3. Ready for pickup
+POST {{baseUrl}}/orders/{{orderId}}/ready
+
+### 4. Picked up
+POST {{baseUrl}}/orders/{{orderId}}/picked-up
+
+### 5. Delivered
+POST {{baseUrl}}/orders/{{orderId}}/delivered
+
+### Cancel a delivered order (409)
+POST {{baseUrl}}/orders/{{orderId}}/cancel
+
+### Order with quantity zero (400)
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{
+  "restaurantId": "{{pizzaHotId}}",
+  "items": [
+    { "menuItemId": "{{menuItemId}}", "quantity": 0 }
+  ]
+}
+
+### Order from a restaurant that doesn't exist (400)
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{
+  "restaurantId": "{{missingId}}",
+  "items": [
+    { "menuItemId": "{{menuItemId}}", "quantity": 1 }
+  ]
+}

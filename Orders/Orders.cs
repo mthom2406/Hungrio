@@ -47,7 +47,7 @@ class Order
            MoveTo(OrderStatus.ReadyForPickup, OrderStatus.Preparing);
        }
 
-       public void MarkedPickedUp()
+       public void MarkPickedUp()
        {
            MoveTo(OrderStatus.PickedUp, OrderStatus.ReadyForPickup);
        }
