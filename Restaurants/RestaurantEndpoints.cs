@@ -33,12 +33,21 @@ static class RestaurantEndpoints
 
         restaurantsApi.MapDelete("/{id:guid}", async (Guid id, RestaurantService service) =>
         {
-            if (!await service.DeleteAsync(id))
-            {
-                return Results.NotFound();
-            }
+            var result = await service.DeleteAsync(id);
 
-            return Results.NoContent();
+            return result switch
+            {
+
+                DeleteRestaurantResult.NotFound => Results.NotFound(),
+                DeleteRestaurantResult.HasOrders => Results.Problem(
+                    title: "Restaurant has orders",
+                    detail: "Restaurant with orders cannot be deleted, Mark it as closed instead",
+                    statusCode: StatusCodes.Status409Conflict),
+                _ => Results.NoContent()
+            };
+            
+
+
         });
 
         restaurantsApi.MapPut("/{id:guid}",

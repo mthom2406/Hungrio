@@ -2,6 +2,7 @@
 @pizzaHotId = 11111111-1111-1111-1111-111111111111
 @missingId = 00000000-0000-0000-0000-000000000000
 @menuItemId = 4c9adcc8-eb00-45cc-afb6-eb7d8c5eb979
+@margheritaId = aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa1
 
 # =====================================================================
 # RESTAURANTS
@@ -25,7 +26,7 @@ POST {{baseUrl}}/restaurants
 Content-Type: application/json
 
 {
-  "name": "Test Kitchen",
+  "name": "maccies",
   "cuisine": "Burgers",
   "address": "Coventry",
   "isOpen": true
@@ -57,6 +58,9 @@ Content-Type: application/json
 
 ### Delete the new restaurant (204, then 404 if run again)
 DELETE {{baseUrl}}/restaurants/{{newRestaurantId}}
+
+### Delete Pizza hot, which has orders (409)
+DELETE {{baseUrl}}/restaurants/{{pizzaHotId}}
 
 # =====================================================================
 # MENUS
@@ -90,6 +94,9 @@ Content-Type: application/json
 ### Menu for a restaurant that doesn't exist (404)
 GET {{baseUrl}}/restaurants/{{missingId}}/menu-items
 
+### Delete Pizza hot, which has orders (409)
+DELETE {{baseUrl}}/restaurants/{{pizzaHotId}}
+
 # =====================================================================
 # ORDERS: run "Add a menu item" above first
 # =====================================================================
@@ -101,7 +108,7 @@ Content-Type: application/json
 {
   "restaurantId": "{{pizzaHotId}}",
   "items": [
-    { "menuItemId": "{{menuItemId}}", "quantity": 2 }
+    { "menuItemId": "{{margheritaId}}", "quantity": 2 }
   ]
 }
 
@@ -138,7 +145,7 @@ Content-Type: application/json
 {
   "restaurantId": "{{pizzaHotId}}",
   "items": [
-    { "menuItemId": "{{menuItemId}}", "quantity": 0 }
+    { "menuItemId": "{margheritaId}}", "quantity": 0 }
   ]
 }
 
@@ -149,6 +156,6 @@ Content-Type: application/json
 {
   "restaurantId": "{{missingId}}",
   "items": [
-    { "menuItemId": "{{menuItemId}}", "quantity": 1 }
+    { "menuItemId": "{{margheritaId}}", "quantity": 1 }
   ]
 }

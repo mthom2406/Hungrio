@@ -60,18 +60,24 @@ class RestaurantService
         return true;
     }
 
-    public async Task<bool> DeleteAsync(Guid id)
+    public async Task<DeleteRestaurantResult> DeleteAsync(Guid id) 
     {
         var restaurant = await _db.Restaurants.FindAsync(id);
 
         if (restaurant is null)
         {
-            return false;
+            return DeleteRestaurantResult.NotFound;
+        }
+        
+        var hasOrders = await _db.Orders.AnyAsync(o => o.RestaurantId == id);
+        if (hasOrders)
+        {
+            return DeleteRestaurantResult.HasOrders;
         }
 
         _db.Restaurants.Remove(restaurant);
         await _db.SaveChangesAsync();
-        return true;
+        return DeleteRestaurantResult.Deleted;
     }
 }
 
