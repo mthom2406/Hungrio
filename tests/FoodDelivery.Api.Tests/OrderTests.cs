@@ -22,14 +22,7 @@ public class OrderTests
         Assert.Equal(OrderStatus.Placed, order.Status);
     }
 
-    [Fact]
-    public void New_order_ends_as_placed()
-    {
-        var order = CreateOrder();
-
-        Assert.Equal(19.00m, order.Total);
-    }
-
+    
     [Fact]
     public void Total_is_unit_price_times_quantity()
     {

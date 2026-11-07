@@ -13,13 +13,13 @@ class RestaurantService
     }
 
 
-    public async Task<List<Restaurant>> GetAllASync()
+    public async Task<List<Restaurant>> GetAllAsync()
     {
         return await _db.Restaurants.ToListAsync();
     }
 
 
-    public async Task<Restaurant?> GetByIdASync(Guid id)
+    public async Task<Restaurant?> GetByIdAsync(Guid id)
     {
         return await _db.Restaurants.FindAsync(id);
     }

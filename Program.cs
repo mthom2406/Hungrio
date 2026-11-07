@@ -36,6 +36,6 @@ app.UseHttpsRedirection();
 
 app.MapRestaurantEndpoints();
 app.MapMenuEndpoints();
-app.MapOrderEndPoints();
+app.MapOrderEndpoints();
 
 app.Run();

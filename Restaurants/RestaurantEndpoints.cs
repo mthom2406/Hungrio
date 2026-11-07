@@ -4,11 +4,11 @@ static class RestaurantEndpoints
 {
     public static void MapRestaurantEndpoints(this WebApplication app)
     {
-        var restaurantsAPI = app.MapGroup("/restaurants");
-        restaurantsAPI.MapGet("/", async (RestaurantService service) => await service.GetAllASync());
-        restaurantsAPI.MapGet("/{id:guid}", async (Guid id, RestaurantService service) =>
+        var restaurantsApi = app.MapGroup("/restaurants");
+        restaurantsApi.MapGet("/", async (RestaurantService service) => await service.GetAllAsync());
+        restaurantsApi.MapGet("/{id:guid}", async (Guid id, RestaurantService service) =>
         {
-            var restaurant = await service.GetByIdASync(id);
+            var restaurant = await service.GetByIdAsync(id);
 
             if (restaurant is null)
             {
@@ -18,7 +18,7 @@ static class RestaurantEndpoints
             return Results.Ok(restaurant);
         });
 
-        restaurantsAPI.MapPost("/", async (CreateRestaurantRequest request, RestaurantService service) =>
+        restaurantsApi.MapPost("/", async (CreateRestaurantRequest request, RestaurantService service) =>
         {
             var errors = RestaurantValidator.Validate(request);
 
@@ -31,7 +31,7 @@ static class RestaurantEndpoints
             return Results.Created($"/restaurants/{restaurant.Id}", restaurant);
         });
 
-        restaurantsAPI.MapDelete("/{id:guid}", async (Guid id, RestaurantService service) =>
+        restaurantsApi.MapDelete("/{id:guid}", async (Guid id, RestaurantService service) =>
         {
             if (!await service.DeleteAsync(id))
             {
@@ -41,7 +41,7 @@ static class RestaurantEndpoints
             return Results.NoContent();
         });
 
-        restaurantsAPI.MapPut("/{id:guid}",
+        restaurantsApi.MapPut("/{id:guid}",
             async (Guid id, CreateRestaurantRequest request, RestaurantService service) =>
             {
                 var errors = RestaurantValidator.Validate(request);

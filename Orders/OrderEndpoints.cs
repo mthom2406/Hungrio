@@ -1,8 +1,8 @@
 namespace FoodDelivery.Api.Orders;
 
-static class OrderEndPoints
+static class OrderEndpoints
 {
-    public static void MapOrderEndPoints(this WebApplication app)
+    public static void MapOrderEndpoints(this WebApplication app)
     {
         var ordersApi = app.MapGroup("/orders");
 
