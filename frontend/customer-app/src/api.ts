@@ -40,3 +40,38 @@ export async function getMenu(restaurantId: string): Promise<MenuItem[]> {
     }
     return response.json();
 }
+
+export type OrderItem = {
+    id: string;
+    menuItemId: string;
+    name: string;
+    UnitPrice: number;
+    quantity: number;
+};
+
+export type Order = {
+    id: string;
+    restaurantId: string;
+    status: string;
+    total: number;
+    PlacedAt: string;
+    items : OrderItem[];
+};
+
+export type PlaceOrderLine = {
+    menuItemId: string;
+    quantity: number;
+};
+
+export async function placeOrder(restaurantId: string, items: PlaceOrderLine[]): Promise<Order> {
+    const response = await fetch(`${API_BASE_URL}/orders`, {
+        method: 'POST',
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({restaurantId, items}),
+    });
+    if (!response.ok) {
+        const problem = await response.json().catch(() => null);
+        throw new Error(problem?.detail ?? problem.title ?? `Failed to place order (${response.status})`);
+    }
+    return response.json();
+}

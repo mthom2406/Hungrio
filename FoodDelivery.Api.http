@@ -115,7 +115,7 @@ Content-Type: application/json
 > {% client.global.set("orderId", response.body.id); %}
 
 ### See the order
-GET {{baseUrl}}/orders/{{orderId}}
+GET {{baseUrl}}/orders/8884160f-f2d8-4321-970e-4b71473162d1
 
 ### Deliver straight away (409)
 POST {{baseUrl}}/orders/{{orderId}}/delivered
