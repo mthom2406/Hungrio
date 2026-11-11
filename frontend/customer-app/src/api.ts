@@ -8,15 +8,35 @@ export type Restaurant = {
     isOpen: boolean;
 };
 
-export async function getRestaurants(): Promise<Restaurant[]> {
-    const response = await fetch(`${API_BASE_URL}/restaurants`)
-    
-    if (!response.ok) {
-        throw new Error(`failed to get restaurants (${response.status})`);
-    }
+export type MenuItem = {
+    id: string;
+    restaurantId: string;
+    name: string;
+    description: string;
+    price: number;
+    isAvailable: boolean;
+};
 
+export async function getRestaurants(): Promise<Restaurant[]> {
+    const response = await fetch(`${API_BASE_URL}/restaurants`);
+    if (!response.ok) {
+        throw new Error(`Failed to get restaurants (${response.status})`);
+    }
     return response.json();
 }
-    
-    
-    
+
+export async function getRestaurant(id: string): Promise<Restaurant> {
+    const response = await fetch(`${API_BASE_URL}/restaurants/${id}`);
+    if (!response.ok) {
+        throw new Error(`Failed to get restaurant (${response.status})`);
+    }
+    return response.json();
+}
+
+export async function getMenu(restaurantId: string): Promise<MenuItem[]> {
+    const response = await fetch(`${API_BASE_URL}/restaurants/${restaurantId}/menu-items`);
+    if (!response.ok) {
+        throw new Error(`Failed to get menu (${response.status})`);
+    }
+    return response.json();
+}

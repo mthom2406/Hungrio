@@ -28,6 +28,11 @@
   <ItemGroup>
   <InternalsVisibleTo Include="FoodDelivery.Api.Tests" />
   </ItemGroup>
+  
+  <ItemGroup>
+    <TypeScriptCompile Include="frontend\customer-app\src\pages\Menupage.tsx" />
+    <TypeScriptCompile Include="frontend\customer-app\src\pages\RestaurantList.tsx" />
+  </ItemGroup>
           
 
 </Project>
