@@ -57,7 +57,7 @@ Content-Type: application/json
 }
 
 ### Delete the new restaurant (204, then 404 if run again)
-DELETE {{baseUrl}}/restaurants/{{newRestaurantId}}
+DELETE {{baseUrl}}/restaurants/7fd06a90-9008-4132-986c-62673140dc5c
 
 ### Delete Pizza hot, which has orders (409)
 DELETE {{baseUrl}}/restaurants/{{pizzaHotId}}
@@ -115,7 +115,7 @@ Content-Type: application/json
 > {% client.global.set("orderId", response.body.id); %}
 
 ### See the order
-GET {{baseUrl}}/orders/8884160f-f2d8-4321-970e-4b71473162d1
+GET {{baseUrl}}/orders/a304cce0-7472-4846-8fb5-2750602a1a9a
 
 ### Deliver straight away (409)
 POST {{baseUrl}}/orders/{{orderId}}/delivered
@@ -159,3 +159,18 @@ Content-Type: application/json
     { "menuItemId": "{{margheritaId}}", "quantity": 1 }
   ]
 }
+
+### Restaurant accepts
+POST {{baseUrl}}/orders/a304cce0-7472-4846-8fb5-2750602a1a9a/accept
+
+### Restaurant starts preparing
+POST {{baseUrl}}/orders/a304cce0-7472-4846-8fb5-2750602a1a9a/start-preparing
+
+### Ready for pickup
+POST {{baseUrl}}/orders/a304cce0-7472-4846-8fb5-2750602a1a9a/ready
+
+### Courier picks up
+POST {{baseUrl}}/orders/a304cce0-7472-4846-8fb5-2750602a1a9a/picked-up
+
+### Delivered
+POST {{baseUrl}}/orders/a304cce0-7472-4846-8fb5-2750602a1a9a/delivered

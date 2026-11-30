@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 import {
     getMenu,
     getRestaurant,
     placeOrder,
     type MenuItem,
-    type Order,
     type Restaurant,
 } from "../api";
 
@@ -24,7 +23,7 @@ export default function MenuPage() {
     const [basket, setBasket] = useState<Record<string, number>>({});
     const [placing, setPlacing] = useState(false);
     const [orderError, setOrderError] = useState<string | null>(null);
-    const [placedOrder, setPlacedOrder] = useState<Order | null>(null);
+    const navigate = useNavigate();
 
     useEffect(() => {
         if (!restaurantId) return;
@@ -75,8 +74,7 @@ export default function MenuPage() {
                 restaurantId,
                 basketLines.map((line) => ({ menuItemId: line.item.id, quantity: line.quantity }))
             );
-            setPlacedOrder(order);
-            setBasket({});
+            navigate(`/orders/${order.id}`);
         } catch (e) {
             setOrderError((e as Error).message);
         } finally {
@@ -97,18 +95,7 @@ export default function MenuPage() {
         );
     }
 
-    if (placedOrder) {
-        return (
-            <main>
-                <h1>Order placed!</h1>
-                <p>Order number: {placedOrder.id}</p>
-                <p>Status: {placedOrder.status}</p>
-                <p>Total: {formatPrice(placedOrder.total)}</p>
-                <Link to="/">← Back to restaurants</Link>
-            </main>
-        );
-    }
-
+    
     return (
         <main>
             <Link to="/">← Back to restaurants</Link>

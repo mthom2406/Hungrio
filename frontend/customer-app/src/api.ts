@@ -45,7 +45,7 @@ export type OrderItem = {
     id: string;
     menuItemId: string;
     name: string;
-    UnitPrice: number;
+    unitPrice: number;
     quantity: number;
 };
 
@@ -74,4 +74,13 @@ export async function placeOrder(restaurantId: string, items: PlaceOrderLine[]):
         throw new Error(problem?.detail ?? problem.title ?? `Failed to place order (${response.status})`);
     }
     return response.json();
+}
+
+export async function getOrder(id: string): Promise<Order> {
+    const response = await fetch(`${API_BASE_URL}/orders/${id}`);
+    if (!response.ok) {
+        throw new Error(`Failed to get order (${response.status})`);
+    }
+    return response.json();
+    
 }

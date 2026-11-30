@@ -31,6 +31,7 @@
   
   <ItemGroup>
     <TypeScriptCompile Include="frontend\customer-app\src\pages\Menupage.tsx" />
+    <TypeScriptCompile Include="frontend\customer-app\src\pages\OrderPage.tsx" />
     <TypeScriptCompile Include="frontend\customer-app\src\pages\RestaurantList.tsx" />
   </ItemGroup>
           
