@@ -1,3 +1,5 @@
+![CI](https://github.com/mthom2406/Hungrio/actions/workflows/ci.yml/badge.svg)
+
 # Hungrio
 
 A food-delivery backend inspired by platforms like Just Eat and Uber Eats, built with **ASP.NET Core (.NET 10)**, **Entity Framework Core** and **PostgreSQL**.
